@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { io, Socket } from 'socket.io-client';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 export interface Mensaje {
   usuario: any;
@@ -18,6 +18,7 @@ export interface Mensaje {
 export class Chat {
   private socket: Socket;
   private readonly SERVER_URL = 'http://localhost:1337';
+  private activeUsersSubject = new Subject<{ total: number; usuarios: string[] }>();
 
   constructor(private http: HttpClient) {
     this.socket = io(this.SERVER_URL);
@@ -29,7 +30,8 @@ export class Chat {
     this.socket.on('disconnect', () => {
     });
 
-    this.socket.on('user-typing', (data) => {
+    this.socket.on('active-users', (data: { total: number; usuarios: string[] }) => {
+      this.activeUsersSubject.next(data);
     });
   }
 
@@ -74,6 +76,32 @@ export class Chat {
         observer.next(data);
       });
     });
+  }
+
+ 
+  onActiveUsers(): Observable<{ total: number; usuarios: string[] }> {
+    return this.activeUsersSubject.asObservable();
+  }
+
+
+  connectWithUsername(username: string): void {
+    if (username && username.length > 0) {
+      if (this.socket.connected) {
+        this.socket.disconnect();
+      }
+
+      this.socket = io(this.SERVER_URL, {
+        query: { username: username.trim() }
+      });
+      
+      this.socket.on('active-users', (data: { total: number; usuarios: string[] }) => {
+        this.activeUsersSubject.next(data);
+      });
+      
+      this.socket.on('connect', () => {
+        console.log('✅ Socket reconectado con username:', username);
+      });
+    }
   }
 
   disconnect(): void {

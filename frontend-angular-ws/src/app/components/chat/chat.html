@@ -17,6 +17,14 @@
     <div class="user-badge">
       Usuario: {{ usuarioActivoName }}
     </div>
+    <div class="active-users-list">
+      <strong>Activos ({{ usuariosActivos.length }})</strong>
+      <p>
+        @for (usuario of usuariosActivos; track usuario) {
+          <span class="user-tag">{{ usuario }}</span>
+        }
+      </p>
+    </div>
   </header>
 
   <div class="chat-messages" id="chat-messages">

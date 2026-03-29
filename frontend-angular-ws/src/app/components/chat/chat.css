@@ -221,3 +221,32 @@
   background-color: #cbd5e1;
   border-radius: 10px;
 }
+
+.active-users-list {
+  padding: 0.5rem 0.75rem;
+  background-color: #f0f9ff;
+  border-left: 3px solid #0ea5e9;
+  font-size: 0.8rem;
+}
+
+.active-users-list strong {
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.active-users-list p {
+  margin: 0.25rem 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.user-tag {
+  display: inline-block;
+  background-color: #e0f2fe;
+  color: #0369a1;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}

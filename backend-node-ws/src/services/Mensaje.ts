@@ -15,6 +15,16 @@ export class MensajeService {
     public inicializarSockets(): void {
         this.io.on('connection', (socket: Socket) => {
             Logging.info(`Socket conectado: ${socket.id}`);
+            
+            // Obtener username del cliente desde query params
+            const username: String = socket.handshake.query.username as string;
+            if (username) {
+                socket.data.username = username;
+                Logging.info(`${socket.id} --> ${username}`);
+            }
+            
+            // Emitir lista de usuarios activos actualizada
+            this.emitirUsuariosActivos();
 
             /* 
             // Unirse a una sala de organización (DESACTIVADO PARA CHAT GLOBAL)
@@ -64,11 +74,33 @@ export class MensajeService {
                 }
             });
 
-            // Desconexión
             socket.on('disconnect', () => {
-                Logging.info(`Socket desconectado: ${socket.id}`);
+                Logging.info(`Socket ${socket.id} desconectado`);
+                this.emitirUsuariosActivos();
             });
         });
+    }
+
+
+    private emitirUsuariosActivos(): void {
+        const usuariosActivos = this.construirListaUsuariosActivos();
+        this.io.emit('active-users', {
+            total: usuariosActivos.length,
+            usuarios: usuariosActivos
+        });
+    }
+
+    private construirListaUsuariosActivos(): string[] {
+        const usuariosUnicos = new Set<string>();
+        
+        this.io.sockets.sockets.forEach((socket) => {
+            const username = socket.data.username as string | undefined;
+            if (username && username.length > 0) {
+                usuariosUnicos.add(username);
+            }
+        });
+        
+        return Array.from(usuariosUnicos).sort();
     }
 
     /**

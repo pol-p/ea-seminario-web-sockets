@@ -20,12 +20,14 @@ export class ChatComponent implements OnInit, OnDestroy {
   
   public nuevoMensaje: string = '';
   public mensajes: Mensaje[] = [];
+  public usuariosActivos: string[] = [];
 
   public typingUser: string | null = null;
 
   private messageSub!: Subscription;
   private typingSub!: Subscription;
   private stopTypingSub!: Subscription;
+  private activeUsersSub!: Subscription;
   private typingTimeout: any;
 
   constructor(
@@ -68,12 +70,21 @@ export class ChatComponent implements OnInit, OnDestroy {
       this.typingUser = null;
       this.cdr.detectChanges();
     });
+
+    this.activeUsersSub = this.chatService.onActiveUsers().subscribe((data) => {
+      this.usuariosActivos = data.usuarios;
+      this.cdr.detectChanges();
+    });
+
+    // Conectar socket con username   
+    this.chatService.connectWithUsername(this.usuarioActivoName);
   }
 
   ngOnDestroy(): void {
     if (this.messageSub) this.messageSub.unsubscribe();
     if (this.typingSub) this.typingSub.unsubscribe();
     if (this.stopTypingSub) this.stopTypingSub.unsubscribe();
+    if (this.activeUsersSub) this.activeUsersSub.unsubscribe();
     this.chatService.disconnect();
   }
 
